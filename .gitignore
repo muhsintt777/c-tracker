@@ -1,8 +1,25 @@
+# common
 node_modules
+coverage
+build
 dist
-.firebase
+*.tsbuildinfo
+
+# env
 .env
 .env.*
 !.env.example
+
+# firebase
+.firebase
+.firebase.json
 firebase-debug.log
 firestore-debug.log
+
+# logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
