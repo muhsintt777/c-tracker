@@ -3,12 +3,27 @@ import {
   validatePeriod,
 } from '@/domain/cycle/calculations';
 import type { Period } from '@/domain/cycle/types';
+import type { PeriodDto } from '@/app/cycle/types';
 import type { PeriodRepository } from '@/app/ports/PeriodRepository';
 
-function validate(period: Period, periods: Period[], excludedId?: string) {
-  const error = validatePeriod(period);
+function toDomainPeriod(period: PeriodDto): Period {
+  return {
+    id: period.id,
+    startDate: period.startDate,
+    endDate: period.endDate,
+  };
+}
+
+function validate(
+  period: PeriodDto,
+  periods: PeriodDto[],
+  excludedId?: string,
+) {
+  const domainPeriod = toDomainPeriod(period);
+  const domainPeriods = periods.map(toDomainPeriod);
+  const error = validatePeriod(domainPeriod);
   if (error) throw new Error(error);
-  if (overlapsAnotherPeriod(period, periods, excludedId)) {
+  if (overlapsAnotherPeriod(domainPeriod, domainPeriods, excludedId)) {
     throw new Error('This period overlaps another recorded period.');
   }
 }
@@ -16,7 +31,7 @@ function validate(period: Period, periods: Period[], excludedId?: string) {
 export function subscribeToPeriods(
   repository: PeriodRepository,
   userId: string,
-  onPeriods: (periods: Period[]) => void,
+  onPeriods: (periods: PeriodDto[]) => void,
   onError: (error: Error) => void,
 ) {
   return repository.subscribe(userId, onPeriods, onError);
@@ -25,7 +40,7 @@ export function subscribeToPeriods(
 export async function startPeriod(
   repository: PeriodRepository,
   userId: string,
-  periods: Period[],
+  periods: PeriodDto[],
   startDate: string,
 ): Promise<void> {
   validate({ id: 'new-period', startDate, endDate: null }, periods);
@@ -35,8 +50,8 @@ export async function startPeriod(
 export async function savePeriod(
   repository: PeriodRepository,
   userId: string,
-  periods: Period[],
-  period: Period,
+  periods: PeriodDto[],
+  period: PeriodDto,
 ): Promise<void> {
   validate(period, periods, period.id);
   await repository.update(userId, period);
@@ -54,15 +69,15 @@ export function createPeriodUseCases(repository: PeriodRepository) {
   return {
     subscribe(
       userId: string,
-      onPeriods: (periods: Period[]) => void,
+      onPeriods: (periods: PeriodDto[]) => void,
       onError: (error: Error) => void,
     ) {
       return subscribeToPeriods(repository, userId, onPeriods, onError);
     },
-    start(userId: string, periods: Period[], startDate: string) {
+    start(userId: string, periods: PeriodDto[], startDate: string) {
       return startPeriod(repository, userId, periods, startDate);
     },
-    save(userId: string, periods: Period[], period: Period) {
+    save(userId: string, periods: PeriodDto[], period: PeriodDto) {
       return savePeriod(repository, userId, periods, period);
     },
     remove(userId: string, periodId: string) {

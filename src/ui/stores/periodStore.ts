@@ -1,14 +1,14 @@
 import { create } from 'zustand';
 import type { PeriodUseCases } from '@/app/cycle/periodUseCases';
-import type { Period } from '@/domain/cycle/types';
+import type { PeriodDto } from '@/app/cycle/types';
 
 interface PeriodState {
-  periods: Period[];
+  periods: PeriodDto[];
   loading: boolean;
   dataError: string | null;
   observe: (userId: string) => () => void;
   start: (userId: string, startDate: string) => Promise<void>;
-  save: (userId: string, period: Period) => Promise<void>;
+  save: (userId: string, period: PeriodDto) => Promise<void>;
   remove: (userId: string, periodId: string) => Promise<void>;
 }
 

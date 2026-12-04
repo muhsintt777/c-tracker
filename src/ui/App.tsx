@@ -69,3 +69,5 @@ export function App() {
     </BrowserRouter>
   );
 }
+
+// todo: congif eslint

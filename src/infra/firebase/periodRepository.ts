@@ -11,8 +11,8 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import type { PeriodRepository } from '@/app/ports/PeriodRepository';
+import type { PeriodDto } from '@/app/cycle/types';
 import { validatePeriod } from '@/domain/cycle/calculations';
-import type { Period } from '@/domain/cycle/types';
 import { db } from './firebase';
 
 function userPeriods(uid: string) {
@@ -22,7 +22,7 @@ function userPeriods(uid: string) {
 
 export function subscribeToPeriods(
   uid: string,
-  onPeriods: (periods: Period[]) => void,
+  onPeriods: (periods: PeriodDto[]) => void,
   onError: (error: Error) => void,
 ): Unsubscribe {
   const periodsQuery = query(userPeriods(uid), orderBy('startDate', 'desc'));
@@ -38,7 +38,7 @@ export function subscribeToPeriods(
           ) {
             throw new Error(`Period ${entry.id} has invalid date fields.`);
           }
-          const period: Period = {
+          const period: PeriodDto = {
             id: entry.id,
             startDate: data.startDate,
             endDate: data.endDate,
@@ -65,7 +65,11 @@ export async function createPeriod(
   uid: string,
   startDate: string,
 ): Promise<void> {
-  const newPeriod: Period = { id: 'new-period', startDate, endDate: null };
+  const newPeriod: PeriodDto = {
+    id: 'new-period',
+    startDate,
+    endDate: null,
+  };
   const error = validatePeriod(newPeriod);
   if (error) throw new Error(error);
   await addDoc(userPeriods(uid), {
@@ -76,7 +80,10 @@ export async function createPeriod(
   });
 }
 
-export async function updatePeriod(uid: string, period: Period): Promise<void> {
+export async function updatePeriod(
+  uid: string,
+  period: PeriodDto,
+): Promise<void> {
   const error = validatePeriod(period);
   if (error) throw new Error(error);
   if (!db) throw new Error('Firebase is not configured.');

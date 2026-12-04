@@ -12,7 +12,7 @@ import packageInfo from '../../../../package.json';
 import { format, parseISO } from 'date-fns';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { getCycleAnalysis, getPeriodDuration } from '@/app/cycle/cycleQueries';
-import type { Period } from '@/domain/cycle/types';
+import type { PeriodDto } from '@/app/cycle/types';
 import { SurpriseFab } from '@/ui/features/surprise/SurpriseFab';
 import { useAuth } from '@/ui/stores/authStore';
 import { usePeriodStore } from '@/ui/stores/periodStore';
@@ -27,9 +27,9 @@ const isDevelopmentBuild = import.meta.env.MODE === 'dev';
 
 type DialogState =
   | { kind: 'start' }
-  | { kind: 'end'; period: Period }
-  | { kind: 'edit'; period: Period }
-  | { kind: 'delete'; period: Period }
+  | { kind: 'end'; period: PeriodDto }
+  | { kind: 'edit'; period: PeriodDto }
+  | { kind: 'delete'; period: PeriodDto }
   | null;
 
 export function Dashboard() {
@@ -111,13 +111,20 @@ export function Dashboard() {
     }
   }
 
-  async function savePeriod(event: FormEvent<HTMLFormElement>, period: Period) {
+  async function savePeriod(
+    event: FormEvent<HTMLFormElement>,
+    period: PeriodDto,
+  ) {
     event.preventDefault();
     if (!userId) return;
     const form = new FormData(event.currentTarget);
     const startDate = String(form.get('startDate') || period.startDate);
     const endValue = String(form.get('endDate') ?? '');
-    const updated: Period = { ...period, startDate, endDate: endValue || null };
+    const updated: PeriodDto = {
+      ...period,
+      startDate,
+      endDate: endValue || null,
+    };
     setFormError(null);
     setSaving(true);
     try {
@@ -134,7 +141,7 @@ export function Dashboard() {
     }
   }
 
-  async function deleteSelected(period: Period) {
+  async function deleteSelected(period: PeriodDto) {
     if (!userId) return;
     setSaving(true);
     setFormError(null);
