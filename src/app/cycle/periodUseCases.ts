@@ -49,3 +49,26 @@ export async function deletePeriod(
 ): Promise<void> {
   await repository.remove(userId, periodId);
 }
+
+export function createPeriodUseCases(repository: PeriodRepository) {
+  return {
+    subscribe(
+      userId: string,
+      onPeriods: (periods: Period[]) => void,
+      onError: (error: Error) => void,
+    ) {
+      return subscribeToPeriods(repository, userId, onPeriods, onError);
+    },
+    start(userId: string, periods: Period[], startDate: string) {
+      return startPeriod(repository, userId, periods, startDate);
+    },
+    save(userId: string, periods: Period[], period: Period) {
+      return savePeriod(repository, userId, periods, period);
+    },
+    remove(userId: string, periodId: string) {
+      return deletePeriod(repository, userId, periodId);
+    },
+  };
+}
+
+export type PeriodUseCases = ReturnType<typeof createPeriodUseCases>;

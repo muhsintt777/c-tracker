@@ -12,16 +12,10 @@ import packageInfo from '../../../../package.json';
 import { format, parseISO } from 'date-fns';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { getCycleAnalysis, getPeriodDuration } from '@/app/cycle/cycleQueries';
-import {
-  deletePeriod,
-  savePeriod as persistPeriod,
-  startPeriod,
-  subscribeToPeriods,
-} from '@/app/cycle/periodUseCases';
 import type { Period } from '@/domain/cycle/types';
 import { SurpriseFab } from '@/ui/features/surprise/SurpriseFab';
 import { useAuth } from '@/ui/stores/authStore';
-import { usePeriodRepository } from '@/ui/stores/servicesStore';
+import { usePeriodStore } from '@/ui/stores/periodStore';
 import { useTheme } from '@/ui/stores/themeStore';
 import styles from './Dashboard.module.css';
 
@@ -40,11 +34,16 @@ type DialogState =
 
 export function Dashboard() {
   const { user, signOut, error: authError } = useAuth();
-  const periodRepository = usePeriodRepository();
+  const {
+    periods,
+    loading: loadingPeriods,
+    dataError,
+    observe: observePeriods,
+    start: startPeriod,
+    save: persistPeriod,
+    remove: deletePeriod,
+  } = usePeriodStore();
   const { theme, toggleTheme } = useTheme();
-  const [periods, setPeriods] = useState<Period[]>([]);
-  const [dataError, setDataError] = useState<string | null>(null);
-  const [loadingPeriods, setLoadingPeriods] = useState(true);
   const [dialog, setDialog] = useState<DialogState>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -70,21 +69,8 @@ export function Dashboard() {
 
   useEffect(() => {
     if (!userId) return;
-    setLoadingPeriods(true);
-    return subscribeToPeriods(
-      periodRepository,
-      userId,
-      (nextPeriods) => {
-        setPeriods(nextPeriods);
-        setDataError(null);
-        setLoadingPeriods(false);
-      },
-      (error) => {
-        setDataError(error.message);
-        setLoadingPeriods(false);
-      },
-    );
-  }, [periodRepository, userId]);
+    return observePeriods(userId);
+  }, [observePeriods, userId]);
 
   const orderedPeriods = useMemo(
     () => [...periods].sort((a, b) => b.startDate.localeCompare(a.startDate)),
@@ -114,7 +100,7 @@ export function Dashboard() {
     setFormError(null);
     setSaving(true);
     try {
-      await startPeriod(periodRepository, userId, periods, startDate);
+      await startPeriod(userId, startDate);
       setDialog(null);
     } catch (error) {
       setFormError(
@@ -135,7 +121,7 @@ export function Dashboard() {
     setFormError(null);
     setSaving(true);
     try {
-      await persistPeriod(periodRepository, userId, periods, updated);
+      await persistPeriod(userId, updated);
       setDialog(null);
     } catch (error) {
       setFormError(
@@ -153,7 +139,7 @@ export function Dashboard() {
     setSaving(true);
     setFormError(null);
     try {
-      await deletePeriod(periodRepository, userId, period.id);
+      await deletePeriod(userId, period.id);
       setDialog(null);
     } catch (error) {
       setFormError(
