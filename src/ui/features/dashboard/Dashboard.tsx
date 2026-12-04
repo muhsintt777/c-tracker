@@ -11,13 +11,13 @@ import {
 import packageInfo from '../../../../package.json';
 import { format, parseISO } from 'date-fns';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { getCycleAnalysis, getPeriodDuration } from '@/app/cycle/cycleQueries';
 import {
   deletePeriod,
   savePeriod as persistPeriod,
   startPeriod,
   subscribeToPeriods,
 } from '@/app/cycle/periodUseCases';
-import { analyzeCycle, periodDuration } from '@/domain/cycle/calculations';
 import type { Period } from '@/domain/cycle/types';
 import { SurpriseFab } from '@/ui/features/surprise/SurpriseFab';
 import { useAuth } from '@/ui/stores/authStore';
@@ -93,7 +93,7 @@ export function Dashboard() {
   const ongoingPeriod = orderedPeriods.find(
     (period) => period.endDate === null,
   );
-  const analysis = useMemo(() => analyzeCycle(periods, today()), [periods]);
+  const analysis = useMemo(() => getCycleAnalysis(periods, today()), [periods]);
 
   const openDialog = (nextDialog: DialogState) => {
     setFormError(null);
@@ -368,7 +368,7 @@ export function Dashboard() {
                 const duration =
                   period.endDate === null
                     ? null
-                    : periodDuration(period.startDate, period.endDate);
+                    : getPeriodDuration(period.startDate, period.endDate);
                 return (
                   <li key={period.id}>
                     <button
