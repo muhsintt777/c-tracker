@@ -30,7 +30,8 @@ flowchart LR
 - `src/app/` contains use cases and repository/authentication ports. It depends on the domain and does not know which UI or database implements those ports.
 - `src/infra/` contains Firebase initialization and the concrete adapters for application ports. The period adapter validates remote data at the persistence boundary.
 - `src/ui/` contains React routes, Zustand stores, styles, and features. Stores hold global state and infrastructure bindings without React context providers.
-- `src/main.tsx` is the composition root that injects concrete infrastructure adapters into the UI.
+- `src/composition.tsx` is the composition root. It connects concrete infrastructure adapters to UI stores without coupling the UI layer to infrastructure.
+- `src/main.tsx` bootstraps React and renders the composed application.
 - `firestore.rules` applies user-scoped access and validates allowed fields, calendar dates, and server timestamps independently of client-side checks.
 
 ### Cycle calculation and data integrity

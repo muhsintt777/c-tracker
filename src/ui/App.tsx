@@ -1,12 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { authService } from '@/infra/firebase/authService';
-import { periodRepository } from '@/infra/firebase/periodRepository';
-import { initializeAuth, useAuth } from './stores/authStore';
-import { initializeServices } from './stores/servicesStore';
-
-initializeAuth(authService);
-initializeServices(periodRepository);
+import { useAuth } from './stores/authStore';
 
 const Dashboard = lazy(() =>
   import('@/ui/features/dashboard/Dashboard').then((module) => ({

@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
-import { App } from '@/ui/App';
+import { App } from './composition';
 import './ui/styles.css';
 
 registerSW({ immediate: true });
